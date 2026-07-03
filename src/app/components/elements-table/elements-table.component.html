@@ -1,0 +1,77 @@
+<div class="container">
+  <div class="header">
+    <div class="title-group">
+      <h1>Panel de Personajes</h1>
+      <p class="subtitle">Monitoreo y clasificación de Héroes y Villanos en tiempo real</p>
+    </div>
+    <button class="btn-refresh" (click)="loadElements()" [disabled]="isLoading()">
+      @if (isLoading()) {
+        <span class="spinner-inline"></span> Cargando...
+      } @else {
+        <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-loader-circle-icon lucide-loader-circle"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>
+        Actualizar
+      }
+    </button>
+  </div>
+
+  @if (isLoading()) {
+    <div class="state-container loading-state">
+      <div class="spinner"></div>
+      <p>Cargando elementos desde el servidor...</p>
+    </div>
+  } @else if (errorMessage()) {
+    <div class="state-container error-state">
+      <div class="error-icon">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z" />
+        </svg>
+      </div>
+      <h3>Error de Conexión</h3>
+      <p>{{ errorMessage() }}</p>
+      <button class="btn-retry" (click)="loadElements()">Reintentar Conexión</button>
+    </div>
+  } @else {
+    @if (elements().length === 0) {
+      <div class="state-container empty-state">
+        <svg xmlns="http://www.w3.org/2000/svg" width="48" height="48" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+          <path stroke-linecap="round" stroke-linejoin="round" d="M20 13V6a2 2 0 00-2-2H6a2 2 0 00-2 2v7m16 0a2 2 0 01-2 2H6a2 2 0 01-2-2m16 0V9a2 2 0 00-2-2H6a2 2 0 00-2 2v4.5m16 0L12 17l-8-4.5" />
+        </svg>
+        <p>No se encontraron personajes registrados.</p>
+      </div>
+    } @else {
+      <div class="table-card">
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th class="col-id">ID</th>
+                <th class="col-name">Nombre</th>
+                <th class="col-alias">Alias</th>
+                <th class="col-desc">Descripción</th>
+                <th class="col-category">Categoría</th>
+              </tr>
+            </thead>
+            <tbody>
+              @for (element of elements(); track element.id) {
+                <tr class="table-row">
+                  <td class="col-id cell-bold">#{{ element.id }}</td>
+                  <td class="col-name cell-main">{{ element.name }}</td>
+                  <td class="col-alias">
+                    <span class="alias-badge">{{ element.alias }}</span>
+                  </td>
+                  <td class="col-desc cell-muted">{{ element.description }}</td>
+                  <td class="col-category">
+                    <span class="badge" [class.badge-hero]="element.category === 'hero'" [class.badge-villain]="element.category === 'villain'">
+                      {{ element.category | uppercase }}
+                    </span>
+                  </td>
+                </tr>
+              }
+            </tbody>
+          </table>
+        </div>
+      </div>
+    }
+  }
+</div>
+
